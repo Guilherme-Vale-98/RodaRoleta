@@ -7,8 +7,7 @@ import { Formik, Field, Form, ErrorMessage } from "formik";
 import { clearMessage } from "../slices/sliceMessage";
 import { Navigate, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUser, faLock } from "@fortawesome/free-solid-svg-icons";
-import App from "../App";
+import { faLock, faUser } from "@fortawesome/free-solid-svg-icons";
 
 const Login = () => {
   const [loading, setLoading] = useState(false);
@@ -28,8 +27,8 @@ const Login = () => {
   };
 
   const validationSchema = Yup.object().shape({
-    username: Yup.string().required("Esse campo é obrigatório!"),
-    password: Yup.string().required("Esse campo é obrigatório!"),
+    username: Yup.string().required("Esse campo e obrigatorio!"),
+    password: Yup.string().required("Esse campo e obrigatorio!"),
   });
 
   const handleLogin = (formValue) => {
@@ -41,64 +40,112 @@ const Login = () => {
         setLoading(false);
       });
   };
+
   if (isLoggedIn) {
     return <Navigate to="/" />;
   }
 
   return (
-    <div className="form">
-      <div className="">
+    <div className="auth-page">
+      <div className="auth-card auth-card-login">
+        <div className="auth-topline">
+          <span className="auth-chip">Roleta Show</span>
+          <div className="auth-lights" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+
         <Formik
           initialValues={initialValues}
           validationSchema={validationSchema}
           onSubmit={handleLogin}
         >
-          <Form className="form-wrapper">
-            <div className="login-title"><p>Faça o seu login!</p></div>
-            <div className="circle"></div>
-            <div className="form-inputs">
-              <div className="icon-wrapper">
-                <FontAwesomeIcon className="icon" icon={faUser} />
-              </div>
-              <label htmlFor="username"></label>
-              <Field
-                name="username"
-                type="text"
-                placeholder="Usuário"
-                className=""
-              />
-              <ErrorMessage name="username" component="div" className="error" />
+          <Form className="auth-form">
+            <div className="auth-header">
+              <p className="auth-kicker">Entre no palco</p>
+              <h1>Entre na roleta</h1>
+              <p className="auth-subtitle">Faca login para jogar e marcar pontos.</p>
             </div>
 
-            <div className="form-inputs">
-              <div className="icon-wrapper">
-                <FontAwesomeIcon className="icon" icon={faLock} />
+            <div className="auth-fields">
+              <div className="auth-input-group">
+                <label htmlFor="username" className="auth-label">
+                  Usuario
+                </label>
+                <div className="auth-input-shell">
+                  <div className="auth-icon-wrapper">
+                    <FontAwesomeIcon className="icon" icon={faUser} />
+                  </div>
+                  <Field
+                    name="username"
+                    type="text"
+                    placeholder="Seu usuario"
+                    className="auth-input"
+                    autoComplete="username"
+                  />
+                </div>
+                <div className="auth-error-slot">
+                  <ErrorMessage
+                    name="username"
+                    component="div"
+                    className="error auth-error"
+                  />
+                </div>
               </div>
-              <label htmlFor="password"></label>
-              <Field
-                name="password"
-                placeholder="Senha"
-                type="password"
-                className=""
-              />
-              <ErrorMessage name="password" component="div" className="error" />
+
+              <div className="auth-input-group">
+                <label htmlFor="password" className="auth-label">
+                  Senha
+                </label>
+                <div className="auth-input-shell">
+                  <div className="auth-icon-wrapper">
+                    <FontAwesomeIcon className="icon" icon={faLock} />
+                  </div>
+                  <Field
+                    name="password"
+                    placeholder="Sua senha"
+                    type="password"
+                    className="auth-input"
+                    autoComplete="current-password"
+                  />
+                </div>
+                <div className="auth-error-slot">
+                  <ErrorMessage
+                    name="password"
+                    component="div"
+                    className="error auth-error"
+                  />
+                </div>
+              </div>
             </div>
 
-            <div className="button-wrapper">
-              <button type="submit" className="" disabled={loading}>
-                {loading && <span className=""></span>}
-                <span>Login</span>
+            <div className="auth-actions">
+              <button type="submit" className="auth-submit" disabled={loading}>
+                <span>{loading ? "Entrando..." : "Entrar e jogar"}</span>
               </button>
+
+              <p className="auth-switch">
+                Ainda nao tem conta?
+                <button
+                  type="button"
+                  className="auth-inline-button"
+                  onClick={() => navigate("/register")}
+                >
+                  Criar cadastro
+                </button>
+              </p>
             </div>
+
+            {message && (
+              <div className="auth-message auth-message-error" role="alert">
+                {message}
+              </div>
+            )}
           </Form>
         </Formik>
       </div>
-
-      {message && (
-          <div className="error-box" role="alert">
-            {message}
-          </div>
-      )}
     </div>
   );
 };
