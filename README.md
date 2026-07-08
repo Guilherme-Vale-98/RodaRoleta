@@ -2,13 +2,13 @@
 
 **A word-puzzle game inspired by the Brazilian TV show _Roda a Roda_ (Wheel of Fortune).**
 
-Sign up, spin the wheel and guess the hidden word letter by letter. Each spin sets how many points a correct letter is worth land on **"perdeu"** and you lose your turn. Solve the puzzle to bank your score.
+Sign up, spin the wheel and guess the hidden word letter by letter. Each spin sets how many points a correct letter is worth. Land on **"perdeu"** and you lose your turn. Solve the puzzle to bank your score.
 
 ## How it works
 
-- **Spin & guess** — the wheel (animated with Framer Motion) assigns a point value from 50 to 950 per spin; correct letters reveal their spots on the word board and earn points.
-- **Word puzzles** — each match draws a random keyword from the database, displayed as a hidden letter board like the TV show.
-- **Accounts & scores** — JWT-authenticated signup/login; matches and scores are persisted per user.
+- **Spin & guess:** the wheel (animated with Framer Motion) assigns a point value from 50 to 950 per spin. Correct letters reveal their spots on the word board and earn points.
+- **Word puzzles:** each match draws a random keyword from the database and displays it as a hidden letter board like the TV show.
+- **Accounts & scores:** JWT-authenticated signup and login, with matches and scores saved per user.
 
 ## Tech stack
 
