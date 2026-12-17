@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import './PlayerCard.css'
 import { motion, useAnimation } from "framer-motion";
 import { useSelector } from 'react-redux';
+import { letterKey } from '../Match/word';
 
 
 
@@ -12,46 +13,43 @@ const PlayerCard = ({spinResult, matchScore, setPlayerLetter, playerLetterArray,
 
 
   const handleChange = (event) => {
-    console.log(event.target.value);
-    if(/^[A-Za-z]*$/.test(event.target.value)){
-      setChosenLetter(event.target.value);
+    const value = event.target.value;
+    if (value === "" || /^[A-Z]$/.test(letterKey(value))) {
+      setChosenLetter(value);
     }
   };
 
-  const [isActive, setIsActive] = useState(false);
   const controls = useAnimation();
 
-  const toggleAnimation = () => {
-    setIsActive(!isActive);
-    if(spinResult === 'perdeu'){
-      setTimeout(() => {       
-        controls.start({ y: isActive ? 0 : 250 });    
-      }, isActive ? 1000 : 9 * 1000);
-      setTimeout(() => {       
-        setButtonClicked(false);    
-      }, 1500);
-      return
+  useEffect(() => {
+    if (!spinResult) {
+      return;
     }
-    setTimeout(() => {
-      controls.start({ y: isActive ? 0 : 250 });      
-    }, isActive ? 3 * 1000 : 9 * 1000);
-  };
-  useEffect(()=>{
-    if(spinResult){
-      toggleAnimation();
-    }  
-  }, [animate])
+
+    const hideDelay = spinResult === "perdeu" ? 1000 : 3000;
+    const animationTimer = setTimeout(() => {
+      controls.start({ y: animate ? 250 : 0 });
+    }, animate ? 9000 : hideDelay);
+
+    let buttonTimer;
+    if (spinResult === "perdeu") {
+      buttonTimer = setTimeout(() => setButtonClicked(false), 1500);
+    }
+
+    return () => {
+      clearTimeout(animationTimer);
+      clearTimeout(buttonTimer);
+    };
+  }, [animate, controls, spinResult]);
 
   const chooseClickHandler = () => {
-      if(!chosenLetter){
-        return
-      }
-      if(playerLetterArray.includes(chosenLetter.toLocaleUpperCase())){
-        return
-      }
-      setAnimate(!animate);
-      setPlayerLetter(chosenLetter.toLocaleUpperCase());
-      setChosenLetter('');
+    const guess = letterKey(chosenLetter);
+    if (!guess || playerLetterArray.includes(guess)) {
+      return;
+    }
+    setAnimate(!animate);
+    setPlayerLetter(guess);
+    setChosenLetter('');
   }
 
   return (
@@ -69,7 +67,7 @@ const PlayerCard = ({spinResult, matchScore, setPlayerLetter, playerLetterArray,
       <div>Pontuação: {matchScore}</div>
       <div>Letras escolhidas: {playerLetterArray}</div>
       <div>Escolha uma letra por: {spinResult}
-        <input type="text" pattern="[A-Za-z]" disabled={!isActive} value={chosenLetter} 
+        <input type="text" disabled={!animate} value={chosenLetter}
         onChange={handleChange} maxLength="1" title='Escolha letras'/>
         <button onClick={chooseClickHandler}>Escolher</button>
       </div></>)}    

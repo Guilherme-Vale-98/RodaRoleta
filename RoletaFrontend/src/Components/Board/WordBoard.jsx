@@ -1,27 +1,26 @@
-import React, { useEffect, useState } from "react";
 import Card from "./Card";
 import "./WordBoard.css";
-const WordBoard = ({ word, playerLetterArray }) => {
 
-  const renderCards = () => {
-    const cardsNumber = 56;
-    
-    const letters = Array(cardsNumber).fill("");
-    letters.splice(15, word.length, ...word);
-    
-    const cards = letters.map((element, index) => {            
-      if (index == 0 || index == 13 || index == 42 || index == 55) {
-        return <div key={index}></div>;
-      }
-      if(playerLetterArray.includes(element) && element){
-        return <Card letter={element} chosenLetter ="turn" key={index}></Card>;
-      }
-      return <Card letter={element} key={index}></Card>;
-    });
-    return cards;
-  };
+const WordBoard = ({ tiles }) => {
+  const cards = Array(56).fill(null);
+  cards.splice(15, tiles.length, ...tiles);
 
-  return <div className="board">{renderCards()}</div>;
+  return (
+    <div className="board">
+      {cards.map((tile, index) => {
+        if ([0, 13, 42, 55].includes(index)) {
+          return <div key={index}></div>;
+        }
+        return (
+          <Card
+            key={index}
+            letter={tile?.letter ?? ""}
+            chosenLetter={tile?.revealed ? "turn" : undefined}
+          />
+        );
+      })}
+    </div>
+  );
 };
 
 export default WordBoard;

@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { startMatch, saveScore } from "../../slices/sliceMatch";
 import PlayerCard from "../PlayerCard/PlayerCard";
 import { Navigate } from "react-router-dom";
+import { getWordState } from "./word";
 
 const Match = () => {
   const { user: currentUser } = useSelector((state) => state.auth);
@@ -22,6 +23,7 @@ const Match = () => {
   const [matchScore, setMatchScore] = useState(0);
   const [playerLetter, setPlayerLetter] = useState("");
   const [playerLetterArray, setPlayerLetterArray] = useState([]);
+  const { tiles, matchCount, solved } = getWordState(word, playerLetterArray, playerLetter);
   const dispatch = useDispatch();
   const [animate, setAnimate] = useState(false);
   const [finished, setFinished] = useState(false);
@@ -58,25 +60,15 @@ const Match = () => {
       return;
     }
 
-    let scoreToAdd = 0;
-    [...word].forEach((letter) => {
-      if (letter === playerLetter) {
-        scoreToAdd += spinResult;
-      }
-    });
-    setMatchScore((prevScore) => prevScore + scoreToAdd);
+    setMatchScore((prevScore) => prevScore + matchCount * spinResult);
     setPlayerLetter(null);
-  }, [playerLetter, spinResult, word]);
+  }, [matchCount, playerLetter, spinResult, word]);
 
   useEffect(() => {
-    if (!word || playerLetterArray.length === 0 || finished) {
-      return;
-    }
-
-    if ([...word].every((letter) => playerLetterArray.includes(letter))) {
+    if (solved && !finished) {
       finishMatch();
     }
-  }, [finishMatch, finished, playerLetterArray, word]);
+  }, [finishMatch, finished, solved]);
 
   if (!hasRequestedMatch || match.status === "idle" || match.status === "loading") {
     return <div>Loading...</div>;
@@ -90,7 +82,7 @@ const Match = () => {
     <div>
       {finished ? (
         <div>
-          <WordBoard word={word} playerLetterArray={playerLetterArray} />
+          <WordBoard tiles={tiles} />
           <div className="finish-card">
             <span>Parabéns você conseguiu !!</span>
             <span>Pontuação: {matchScore}</span>
@@ -113,10 +105,7 @@ const Match = () => {
           animate={animate}
           setAnimate={setAnimate}
         />
-        <WordBoard
-          word={word}
-          playerLetterArray={playerLetterArray}
-        ></WordBoard>
+        <WordBoard tiles={tiles} />
         <div className="hint-container">{hint}</div>
         <Wheel
           setSpinResult={setSpinResult}

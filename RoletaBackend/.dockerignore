@@ -1,0 +1,5 @@
+**
+!pom.xml
+!src/main/java/**
+!src/main/resources/application-render.properties
+!src/main/resources/roleta-seed.sql

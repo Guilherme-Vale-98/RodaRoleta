@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, useAnimation } from "framer-motion";
 import wheel from "../../assets/wheel.png";
 import "./Wheel.css";
@@ -11,33 +11,20 @@ const Wheel = ({
   setAnimate,
 }) => {
   const [rotationDegree, setRotationDegree] = useState(0);
-  const [isActive, setIsActive] = useState(false);
   const controls = useAnimation();
 
-  const toggleAnimation = () => {
-    setIsActive(!isActive);
-    if (spinResult === "perdeu") {
-      setTimeout(
-        () => {
-          controls.start({ x: isActive ? 0 : 900 });
-        },
-        isActive ? 1000 : 9 * 1000
-      );
+  useEffect(() => {
+    if (!rotationDegree) {
       return;
     }
-    setTimeout(
-      () => {
-        controls.start({ x: isActive ? 0 : 900 });
-      },
-      isActive ? 3 * 1000 : 9 * 1000
-    );
-  };
 
-  useEffect(() => {
-    if (rotationDegree) {
-      toggleAnimation();
-    }
-  }, [animate]);
+    const hideDelay = spinResult === "perdeu" ? 1000 : 3000;
+    const animationTimer = setTimeout(() => {
+      controls.start({ x: animate ? 900 : 0 });
+    }, animate ? 9000 : hideDelay);
+
+    return () => clearTimeout(animationTimer);
+  }, [animate, controls, rotationDegree, spinResult]);
 
   const wheelValues = [
     "perdeu",
@@ -66,7 +53,7 @@ const Wheel = ({
     1000,
   ];
   const handleSpinButtonClick = () => {
-    if (isActive) {
+    if (animate) {
       return;
     }
     setAnimate(!animate);
