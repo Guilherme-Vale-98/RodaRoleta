@@ -97,10 +97,14 @@ const matchSlice = createSlice({
         state.error = action.payload || "Nao foi possivel iniciar a partida.";
       })
       .addCase(saveScore.fulfilled, (state, action) => {
-        state.score = action.meta.arg.score;
+        if (state.id === action.meta.arg.matchId) {
+          state.score = action.meta.arg.score;
+        }
       })
       .addCase(saveScore.rejected, (state, action) => {
-        state.error = action.payload || state.error;
+        if (state.id === action.meta.arg.matchId) {
+          state.error = action.payload || state.error;
+        }
       });
   },
 });

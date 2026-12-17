@@ -1,4 +1,6 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faRotateRight } from "@fortawesome/free-solid-svg-icons";
 import Wheel from "../Wheel/Wheel";
 import WordBoard from "../Board/WordBoard";
 import "./Match.css";
@@ -9,13 +11,47 @@ import { Navigate } from "react-router-dom";
 import { getWordState } from "./word";
 
 const Match = () => {
-  const { user: currentUser } = useSelector((state) => state.auth);
+  const username = useSelector((state) => state.auth.user?.username);
+  const match = useSelector((state) => state.match);
+  const dispatch = useDispatch();
+  const [hasRequestedMatch, setHasRequestedMatch] = useState(false);
 
-  if (!currentUser) {
+  useEffect(() => {
+    if (username) {
+      dispatch(startMatch({ username }));
+      setHasRequestedMatch(true);
+    }
+  }, [dispatch, username]);
+
+  if (!username) {
     return <Navigate to="/" replace />;
   }
 
+  if (!hasRequestedMatch || match.status === "idle" || match.status === "loading") {
+    return <div role="status">Carregando partida...</div>;
+  }
+
+  if (match.status === "failed") {
+    return (
+      <div className="finish-card">
+        <span role="alert">{match.error || "Não foi possível iniciar a partida."}</span>
+        <button
+          className="replay-button"
+          type="button"
+          onClick={() => dispatch(startMatch({ username }))}
+        >
+          Tentar novamente
+        </button>
+      </div>
+    );
+  }
+
+  return <MatchRound key={match.id} />;
+};
+
+const MatchRound = () => {
   const match = useSelector((state) => state.match);
+  const username = useSelector((state) => state.auth.user?.username);
   const keyword = match.keywords[0];
   const hint = keyword?.hint ?? "";
   const word = keyword?.answer ?? "";
@@ -27,17 +63,6 @@ const Match = () => {
   const dispatch = useDispatch();
   const [animate, setAnimate] = useState(false);
   const [finished, setFinished] = useState(false);
-  const [hasRequestedMatch, setHasRequestedMatch] = useState(false);
-
-  const finishMatch = useCallback(() => {
-    dispatch(saveScore({ matchId: match.id, score: matchScore }));
-    setTimeout(() => setFinished(true), 2800);
-  }, [dispatch, match.id, matchScore]);
-
-  useEffect(() => {
-    dispatch(startMatch({ username: currentUser.username }));
-    setHasRequestedMatch(true);
-  }, [currentUser.username, dispatch]);
 
   useEffect(() => {
     if (!playerLetter || !word) {
@@ -65,58 +90,56 @@ const Match = () => {
   }, [matchCount, playerLetter, spinResult, word]);
 
   useEffect(() => {
-    if (solved && !finished) {
-      finishMatch();
+    if (!solved) {
+      return;
     }
-  }, [finishMatch, finished, solved]);
 
-  if (!hasRequestedMatch || match.status === "idle" || match.status === "loading") {
-    return <div>Loading...</div>;
-  }
+    dispatch(saveScore({ matchId: match.id, score: matchScore }));
+    const timer = setTimeout(() => setFinished(true), 2800);
+    return () => clearTimeout(timer);
+  }, [dispatch, match.id, matchScore, solved]);
 
-  if (match.status === "failed") {
-    return <div>{match.error || "Nao foi possivel iniciar a partida."}</div>;
-  }
-
-  return (
-    <div>
-      {finished ? (
-        <div>
-          <WordBoard tiles={tiles} />
-          <div className="finish-card">
-            <span>Parabéns você conseguiu !!</span>
-            <span>Pontuação: {matchScore}</span>
-          </div>
-        </div>
-      ) : (
-        renderMatch()
-      )}
-    </div>
-  );
-
-  function renderMatch() {
+  if (finished) {
     return (
-      <div className="match-container">
-        <PlayerCard
-          spinResult={spinResult}
-          matchScore={matchScore}
-          setPlayerLetter={setPlayerLetter}
-          playerLetterArray={playerLetterArray}
-          animate={animate}
-          setAnimate={setAnimate}
-        />
+      <div className="finish-screen">
         <WordBoard tiles={tiles} />
-        <div className="hint-container">{hint}</div>
-        <Wheel
-          setSpinResult={setSpinResult}
-          playerLetter={playerLetter}
-          animate={animate}
-          setAnimate={setAnimate}
-          spinResult={spinResult}
-        />
+        <div className="finish-card">
+          <strong>Parabéns, você conseguiu!</strong>
+          <span>Pontuação: {matchScore}</span>
+          <button
+            className="replay-button"
+            type="button"
+            onClick={() => dispatch(startMatch({ username }))}
+          >
+            <FontAwesomeIcon icon={faRotateRight} aria-hidden="true" />
+            Jogar novamente
+          </button>
+        </div>
       </div>
     );
   }
+
+  return (
+    <div className="match-container">
+      <PlayerCard
+        spinResult={spinResult}
+        matchScore={matchScore}
+        setPlayerLetter={setPlayerLetter}
+        playerLetterArray={playerLetterArray}
+        animate={animate}
+        setAnimate={setAnimate}
+      />
+      <WordBoard tiles={tiles} />
+      <div className="hint-container">{hint}</div>
+      <Wheel
+        setSpinResult={setSpinResult}
+        playerLetter={playerLetter}
+        animate={animate}
+        setAnimate={setAnimate}
+        spinResult={spinResult}
+      />
+    </div>
+  );
 };
 
 export default Match;

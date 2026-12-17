@@ -1,35 +1,81 @@
 .match-container{
     display: flex;
     flex-wrap: wrap;
-    width: 1090px;
+    width: min(1090px, 100vw);
     height: 400px;
     position: relative;
     top: 30px;
 }
-.finish-card{
-    position: relative;
-    width: 300px;
-    height: 100px;
+.finish-screen {
+    width: min(70rem, calc(100vw - 32px));
+    max-height: 100dvh;
+    overflow-y: auto;
+}
+.finish-screen .board {
+    max-height: none;
+}
+.finish-screen .front,
+.finish-screen .back {
+    width: 100%;
+    height: 100%;
+    line-height: 1;
+    font-size: min(3.5rem, 4.4vw);
+}
+.finish-screen .content {
+    aspect-ratio: 1;
+    border-width: min(4px, 0.4vw);
+}
+.finish-card {
+    width: min(320px, calc(100vw - 32px));
+    margin: 24px auto 0;
+    box-sizing: border-box;
+    padding: 16px 20px 20px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    gap: 4px;
     border-radius: 1.5rem;
     font-size: large;
+    color: white;
     border: 7px solid rgb(145, 100, 9);
     background-color: rgb(66, 74, 109);
-    left: 50%;
-    transform: translateX(-50%);
-    top: 40px;
+}
+.replay-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    margin-top: 10px;
+    border: 0;
+    border-radius: var(--btn-radius);
+    background: linear-gradient(var(--btn-color-start), var(--btn-color-end));
+    box-shadow: 0 4px 0 #226aa5;
+    color: #142542;
+    font-weight: 750;
+}
+.replay-button:hover {
+    filter: brightness(1.08);
+}
+.replay-button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 4px;
+}
+.replay-button:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #226aa5;
 }
 .hint-container{
     width: auto;
     min-width: 60%;
+    max-width: min(100%, calc(100vw - 2rem));
+    padding-inline: clamp(1rem, 2vw, 2rem);
+    text-wrap: balance;
     box-sizing: border-box;
     border-radius: 2rem;
     border: 7px solid rgb(145, 100, 9);
     margin: 24px auto;
     position: relative;
-    font-size: 2.5rem;
+    font-size: clamp(1.25rem, 3.6vw, 2.5rem);
     color: white;
     background-color: rgb(66, 74, 109);
 }
